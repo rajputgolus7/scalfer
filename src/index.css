@@ -1,0 +1,108 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { color-scheme: light; --bg: 247 244 238; --panel: 255 255 255; --fg: 21 23 28; --soft: 60 65 76; --muted: 95 101 114; --accent: 36 71 229; --accent2: 199 69 42; }
+.ivory { --bg: 233 237 251; color: rgb(var(--fg));
+  background: radial-gradient(700px 500px at 90% 0%, rgb(255 107 74 / .13), transparent 70%), rgb(var(--bg)); }
+html { scroll-behavior: smooth; background: rgb(var(--bg)); }
+body { margin: 0; background: rgb(var(--bg)); color: rgb(var(--fg)); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+
+/* Scroll reveal (uses the individual `translate` property so it never fights hover transforms) */
+.reveal { opacity: 0; translate: 0 24px; transition: opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; translate: none; }
+
+/* ── Light-on-a-surface system ───────────────────────────────────────────────
+   .lit            any interactive surface (cards, buttons, links, fab)
+   data-tilt       adds a gentle 3D tilt toward the cursor
+   .lit-group      parent grid: siblings of the hovered card dim so it stands out
+   Cursor position arrives via --mx/--my (see useSurfaceLight).               */
+.card { border: 1px solid rgb(var(--accent) / .1); background: linear-gradient(180deg,rgb(var(--panel)),rgb(var(--bg) / .7)); border-radius: 20px; }
+:where(.lit) { position: relative; }
+.lit { isolation: isolate; --lift: 0px;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift));
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .6s ease, border-color .6s ease, opacity .5s ease, filter .5s ease, background-color .4s ease; }
+.lit::before, .lit::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.lit::before { z-index: 0; background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 30%), rgb(var(--accent) / .17), rgb(var(--accent) / .05) 40%, transparent 65%); }
+.lit::after { padding: 1px; z-index: 2; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), rgb(var(--accent) / .95), rgb(var(--accent) / .28) 45%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:where(.lit) > * { position: relative; z-index: 1; }
+.card.lit { overflow: hidden; }
+@media (hover: hover) {
+  .lit:hover { --lift: -6px; border-color: rgb(var(--accent) / .55);
+    box-shadow: 0 0 0 1px rgb(var(--accent) / .18), 0 0 38px -4px rgb(var(--accent) / .22), 0 26px 60px -24px rgb(var(--accent) / .28), 0 40px 80px -30px rgba(0,0,0,.95); }
+  .lit:hover::before, .lit:hover::after { opacity: 1; }
+  .lit-group:has(.lit:hover) > .lit:not(:hover) { opacity: .55; filter: saturate(.7) brightness(.85); }
+}
+.lit:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(var(--accent) / .7), 0 0 30px rgb(var(--accent) / .3); }
+.lit:focus-visible::before, .lit:focus-visible::after { opacity: 1; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: .85rem 1.6rem; border-radius: 999px; font-weight: 500; font-size: .9rem; letter-spacing: .02em; cursor: pointer; overflow: hidden; }
+.btn.lit { --lift: 0px; }
+.btn-solid { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+.btn-ghost { border: 1px solid rgb(var(--accent) / .3); color: rgb(var(--fg)); }
+@media (hover: hover) {
+  .btn.lit:hover { --lift: -2px; }
+  .btn-solid:hover { background: rgb(var(--fg)); box-shadow: 0 0 0 1px rgb(var(--fg)), 0 0 34px rgb(var(--accent) / .55), 0 10px 40px rgb(var(--accent) / .25); }
+  .btn-ghost:hover { background: rgb(var(--accent) / .07); border-color: rgb(var(--fg)); box-shadow: inset 0 0 22px rgb(var(--accent) / .1), 0 0 28px rgb(var(--accent) / .22); }
+}
+.link-glow { transition: color .3s, text-shadow .4s; }
+@media (hover: hover) { .link-glow:hover { color: rgb(var(--fg)); text-shadow: 0 0 14px rgb(var(--accent) / .7); } }
+
+.field { width: 100%; background: rgb(var(--panel)); border: 1px solid rgb(var(--accent) / .15); border-radius: 12px; padding: .8rem 1rem; color: rgb(var(--fg)); outline: none; transition: border-color .3s, box-shadow .4s, background-color .3s; }
+.field:hover { border-color: rgb(var(--accent) / .35); }
+.field:focus { border-color: rgb(var(--fg)); background: rgb(var(--panel)); box-shadow: 0 0 0 1px rgb(var(--accent) / .4), 0 0 28px rgb(var(--accent) / .14); }
+
+/* Indian jaali (lattice) motif — monochrome, very low contrast */
+.jaali { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%232447E5' stroke-opacity='.12'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z'/%3E%3Cpath d='M28 10L46 28L28 46L10 28Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3C/g%3E%3C/svg%3E"); }
+.jaali-fade { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 70%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 70%, transparent); }
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .06; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.spot { position: fixed; inset: 0; pointer-events: none; z-index: 40; background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 30%), rgb(var(--accent) / .055), transparent 65%); }
+.outline-text { color: transparent; -webkit-text-stroke: 1px rgb(var(--accent) / .4); }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.line-grow { transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.in .line-grow, .line-grow.in { transform: scaleX(1); }
+
+/* Static hero logo (fallback): slow breathing + soft glow */
+@keyframes breathe { 0%,100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.014) translateY(-5px); } }
+@keyframes popin { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: none; } }
+.pop-in { animation: popin .7s cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes fadein { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.hero-static { filter: drop-shadow(0 0 60px rgb(var(--accent) / .14)); animation: fadein 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.hero-static img { animation: breathe 5.2s ease-in-out 1.4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; translate: none; transition: none; }
+  .marquee, .hero-static, .hero-static img, .pop-in { animation: none; }
+  .line-grow { transform: none; transition: none; }
+  .lit { transition: box-shadow .3s ease, border-color .3s ease; transform: none; }
+}
+
+/* Service card line art: gentle brighten on card hover; static for reduced motion */
+.service-icon { transition: color .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { .lit:hover .service-icon { color: rgb(var(--fg)); transform: translateY(-3px) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .service-icon { transition: none; } .lit:hover .service-icon { transform: none; } }
+
+/* Navbar logo hover + reduced-motion intro fade */
+.nav-logo { transition: filter .45s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { a:hover > .nav-logo { filter: brightness(1.15) drop-shadow(0 0 12px rgb(var(--accent) / .55)); transform: scale(1.04); } }
+.intro-fade { animation: introFade .9s ease both; }
+@keyframes introFade { from { opacity: 0 } to { opacity: 1 } }
+
+/* Phone usability: 40px+ tap targets, no sticky-hover traps on touch, safer small-screen spacing */
+@media (max-width: 767px) {
+  .btn { min-height: 44px; }
+  header .btn { min-height: 40px; }
+  [role=group] > button, [role=group] > a { min-height: 40px; }
+  .field { font-size: 16px; } /* stops iOS zooming into inputs */
+}
+
+body { background: radial-gradient(900px 700px at 90% 8%, rgb(var(--accent2) / .11), transparent 70%), radial-gradient(800px 800px at 0% 55%, rgb(var(--accent) / .09), transparent 70%), rgb(var(--bg)); }
+.card { border-color: rgb(var(--accent) / .22); }
+.btn-solid, .btn-solid:hover { background: linear-gradient(135deg, #2447E5, #3D55E8); color: #FFFFFF; }
+@media (hover: hover) { .link-glow:hover { color: rgb(var(--accent2)); text-shadow: none; } }
+.field:focus { border-color: rgb(var(--accent2)); box-shadow: 0 0 0 1px rgb(var(--accent2) / .5); }
+.team-photo { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { .lit:hover .team-photo { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .team-photo { transition: none; } .lit:hover .team-photo { transform: none; } }
